@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import HomelabDoc from '../../../components/HomelabDoc.astro';
+import { getPostMortems, formatDate, type PostMortem } from '../../../lib/homelab';
+import { url } from '../../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const all = await getPostMortems();
+  return all.map((pm, i) => ({
+    params: { slug: pm.id },
+    // newest first: "next" is the older one
+    props: { pm, prev: all[i - 1], next: all[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  pm: PostMortem;
+  prev?: PostMortem;
+  next?: PostMortem;
+}
+const { pm, prev, next } = Astro.props;
+const { Content } = await render(pm);
+const link = (p?: PostMortem) =>
+  p && { href: url(`/homelab/post-mortem/${p.id}/`), label: p.data.title };
+const meta: [string, string][] = [['date', formatDate(pm.data.date)]];
+if (pm.data.author) meta.push(['author', pm.data.author]);
+---
+
+<HomelabDoc
+  eyebrow="Post mortem"
+  title={pm.data.title}
+  description={`Post mortem of an incident in my homelab: ${pm.data.title}.`}
+  meta={meta}
+  sourcePath={`docs/post-mortem/${pm.id}.md`}
+  prev={link(prev)}
+  next={link(next)}
+>
+  <Content />
+</HomelabDoc>

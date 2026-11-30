@@ -7,6 +7,7 @@ on:
   # blog posts usually go out, so they show up without a push
   schedule:
     - cron: '30 13 2-30/2 * *'
+  # also started by Bemesko/homelab when its ADRs or post mortems change, and by hand
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,10 @@ jobs:
       # never fails the build: keeps the committed posts.json if the feed is unreachable
       - name: Refresh latest blog posts
         run: node scripts/fetch-posts.mjs
+      # ADRs and post mortems of Bemesko/homelab, published under /homelab.
+      # Fails the build when the repo cannot be read: better red than an empty /homelab.
+      - name: Fetch homelab docs
+        run: node scripts/fetch-homelab-docs.mjs
       - name: Type-check and build
         uses: withastro/action@v6
         with:

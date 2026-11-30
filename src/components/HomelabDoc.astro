@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DepthZone from './DepthZone.astro';
+import { sourceUrl, HOMELAB_REPO } from '../lib/homelab';
+import { url } from '../lib/url';
+
+interface Link {
+  href: string;
+  label: string;
+}
+interface Props {
+  title: string;
+  /** shown above the title, e.g. "ADR 014" */
+  eyebrow: string;
+  description: string;
+  /** label/value pairs under the title: status, date, author */
+  meta: [string, string][];
+  /** path of the markdown file inside the homelab repo */
+  sourcePath: string;
+  prev?: Link;
+  next?: Link;
+}
+const { title, eyebrow, description, meta, sourcePath, prev, next } = Astro.props;
+---
+
+<BaseLayout title={`${eyebrow} · ${title}`} description={description}>
+  <DepthZone id="doc-head" depth={0} band={0}>
+    <a class="back mono" href={url('/homelab/')}>
+      ← homelab docs
+    </a>
+    <p class="mono eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <dl class="meta mono">
+      {meta.map(([k, v]) => (
+        <div>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  </DepthZone>
+
+  <DepthZone id="doc-body" depth={20} band={1} contours="shoal">
+    <article class="prose doc">
+      <slot />
+    </article>
+    <p class="source mono">
+      Source of truth:{' '}
+      <a href={sourceUrl(sourcePath)} rel="noopener">
+        {HOMELAB_REPO}/{sourcePath}
+      </a>
+    </p>
+    {(prev || next) && (
+      <nav class="pager" aria-label="More documents">
+        {prev ? (
+          <a class="prev" href={prev.href}>
+            <span class="mono">← previous</span>
+            {prev.label}
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="next" href={next.href}>
+            <span class="mono">next →</span>
+            {next.label}
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
+  </DepthZone>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 28px;
+    text-decoration: none;
+    color: var(--accent-ink);
+  }
+  .eyebrow {
+    color: var(--muted);
+  }
+  h1 {
+    margin-top: 10px;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    line-height: 1.12;
+    max-width: 26ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin-top: 22px;
+    font-size: 0.78rem;
+  }
+  .meta div {
+    display: flex;
+    gap: 8px;
+    max-width: 70ch;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    color: var(--ink);
+  }
+  .doc :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .doc :global(table) {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .doc :global(th),
+  .doc :global(td) {
+    padding: 8px 12px;
+    border: var(--hairline);
+    text-align: left;
+    vertical-align: top;
+  }
+  .doc :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  .doc :global(pre) {
+    overflow-x: auto;
+  }
+  .doc :global(a) {
+    overflow-wrap: anywhere;
+  }
+  .source {
+    margin-top: 48px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: var(--hairline);
+  }
+  .pager a {
+    display: grid;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pager a:hover {
+    color: var(--accent);
+  }
+  .pager span.mono {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .next {
+    text-align: right;
+  }
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .next {
+      text-align: left;
+    }
+  }
+</style>

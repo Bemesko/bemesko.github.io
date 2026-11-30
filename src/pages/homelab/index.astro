@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DepthZone from '../../components/DepthZone.astro';
+import { getAdrs, getPostMortems, formatDate, statusKind, HOMELAB_URL } from '../../lib/homelab';
+import { url } from '../../lib/url';
+
+const [adrs, postMortems] = await Promise.all([getAdrs(), getPostMortems()]);
+---
+
+<BaseLayout
+  title="Homelab docs"
+  description="Architecture decision records and post mortems of Bernardo Mesko's homelab, published from the repository."
+>
+  <DepthZone id="homelab" depth={0} band={0}>
+    <p class="mono">Homelab docs</p>
+    <h1>Decisions and incidents, in the open.</h1>
+    <p class="lead">
+      Every non-obvious choice in my homelab gets an architecture decision record, and every
+      incident gets a post mortem. They live in the{' '}
+      <a href={HOMELAB_URL} rel="noopener">
+        homelab repository
+      </a>{' '}
+      and are published here automatically, so each one has a stable link. For the overview, see the{' '}
+      <a href={url('/projects/homelab-platform/')}>homelab case study</a>.
+    </p>
+    <p class="counts mono">
+      {adrs.length} ADRs · {postMortems.length} post mortems
+    </p>
+  </DepthZone>
+
+  <DepthZone id="adrs" depth={10} band={1} title="Architecture decisions" contours="shoal">
+    <ol class="docs">
+      {adrs.map((a) => (
+        <li>
+          <a href={url(`/homelab/adr/${a.id}/`)}>
+            <span class="num mono">{a.data.number}</span>
+            <span class="name">{a.data.title}</span>
+            <span class={`status mono ${statusKind(a.data.status)}`}>
+              {statusKind(a.data.status)}
+            </span>
+            <time class="date mono" datetime={formatDate(a.data.date)}>
+              {formatDate(a.data.date)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </DepthZone>
+
+  <DepthZone id="post-mortems" depth={20} band={2} title="Post mortems" contours="slope">
+    <ol class="docs">
+      {postMortems.map((p) => (
+        <li>
+          <a href={url(`/homelab/post-mortem/${p.id}/`)}>
+            <span class="num mono">PM</span>
+            <span class="name">{p.data.title}</span>
+            <span class="status mono">{p.data.status}</span>
+            <time class="date mono" datetime={formatDate(p.data.date)}>
+              {formatDate(p.data.date)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </DepthZone>
+</BaseLayout>
+
+<style>
+  h1 {
+    margin: 14px 0 18px;
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    max-width: 20ch;
+  }
+  .lead {
+    max-width: 56ch;
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .counts {
+    margin-top: 22px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .docs {
+    list-style: none;
+    border-top: var(--hairline);
+  }
+  .docs a {
+    display: grid;
+    grid-template-columns: 48px 1fr 110px 96px;
+    gap: 20px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: var(--hairline);
+    text-decoration: none;
+    color: inherit;
+  }
+  .docs a:hover .name {
+    color: var(--accent);
+  }
+  .num,
+  .status,
+  .date {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.05rem;
+  }
+  .status.accepted,
+  .status.published {
+    color: var(--accent-ink);
+  }
+  .date {
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .docs a {
+      grid-template-columns: 40px 1fr;
+      gap: 4px 14px;
+    }
+    .status,
+    .date {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>

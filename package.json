@@ -8,6 +8,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "posts": "node scripts/fetch-posts.mjs",
+    "docs": "node scripts/fetch-homelab-docs.mjs",
     "check": "astro check",
     "format": "prettier --write .",
     "astro": "astro"
