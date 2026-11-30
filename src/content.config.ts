@@ -31,4 +31,28 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+// ADRs and post mortems of Bemesko/homelab, pulled into src/content/homelab/ by
+// scripts/fetch-homelab-docs.mjs (git-ignored: run `npm run docs` first)
+const adrs = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/homelab/adr' }),
+  schema: z.object({
+    /** three digits, as in the file name */
+    number: z.string(),
+    title: z.string(),
+    /** free text: "accepted" or "accepted; app secrets evolved to KSOPS in …" */
+    status: z.string(),
+    date: z.coerce.date(),
+  }),
+});
+
+const postMortems = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/homelab/post-mortem' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    author: z.string().default(''),
+    status: z.string().default('published'),
+  }),
+});
+
+export const collections = { projects, adrs, postMortems };

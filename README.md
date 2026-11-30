@@ -6,6 +6,7 @@ Personal portfolio of Bernardo Mesko. Static site built with [Astro](https://ast
 
 ```bash
 npm install
+npm run docs      # pull the homelab ADRs and post mortems for /homelab (git-ignored)
 npm run dev       # http://localhost:4321/ (drafts visible)
 npm run build     # astro check + static build into dist/ (drafts excluded)
 npm run preview   # serve dist/
@@ -36,11 +37,12 @@ The site uses the "Technical chart" pairing (Space Grotesk + Source Serif 4 + Je
 
 ## Deploy
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which refreshes the blog posts, type-checks, builds and publishes to GitHub Pages. It also runs daily so new posts show up without a push.
+Every push to `main` runs `.github/workflows/deploy.yml`, which refreshes the blog posts, pulls the homelab docs, type-checks, builds and publishes to GitHub Pages. It also runs every other day so new posts show up without a push, and whenever `Bemesko/homelab` changes its ADRs or post mortems (see below).
 
 ### Scripts
 
 - `npm run posts` refreshes `src/data/posts.json` from the Substack feed: directly first, then through rss2json.com (Substack answers 403 to CI runners). If both fail it keeps the committed file. The list is also published at `/posts.json` for the GitHub profile README.
+- `npm run docs` copies `docs/adr` and `docs/post-mortem` from [`Bemesko/homelab`](https://github.com/Bemesko/homelab) into `src/content/homelab/` (git-ignored) and prepares them for the site: front matter for the ADRs, links between ADRs rewritten to `/homelab/adr/…`, other relative links pointed at GitHub. They are published under `/homelab`. Set `HOMELAB_DIR=../homelab` to read a local checkout instead of cloning. Unlike `posts`, it fails when the docs cannot be read, so the site never goes out with an empty `/homelab`. The homelab repo starts a deploy through its `publish-docs` workflow (a GitHub App with *Actions: write* on this repo); without it, the every-other-day rebuild or a manual run of the workflow picks changes up.
 - `python scripts/make-og.py . <work-dir> public/og.png` renders the social share card.
 - `python scripts/make-substack-kit.py <work-dir>` renders the Substack brand kit in `docs/brand/substack/`.
 

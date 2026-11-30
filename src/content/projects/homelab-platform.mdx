@@ -19,10 +19,11 @@ star:
 
 import LayeredDiagram from '../../components/LayeredDiagram.astro';
 import { diagrams } from '../../data/diagrams';
+import { url as sitePath } from '../../lib/url';
 
 ## Why a homelab is on this list
 
-Most of my platform work happens inside client environments I can't show. The homelab is the opposite: [every repository is public](https://github.com/bernats-homelab), and it uses the same practices I'd bring to a company. It also has real users. My household relies on it every day for photos, notes, groceries and home automation, so when it breaks, someone notices.
+Most of my platform work happens inside client environments I can't show. The homelab is the opposite: [every repository is public](https://github.com/bernats-homelab), and it uses the same practices I'd bring to a company. It also has real users. My household relies on it every day for photos, notes, groceries and home automation, so when it breaks, someone notices. Every decision has an ADR and every incident a post mortem, and you can read them all in the <a href={sitePath('/homelab/')}>homelab docs</a>.
 
 It has been evolving since early 2025 (Terraform for the GitHub org, host configuration, a first set of standard services). The current generation was rebuilt from scratch in two weeks, pairing with Claude Code.
 

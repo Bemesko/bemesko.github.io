@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import HomelabDoc from '../../../components/HomelabDoc.astro';
+import { getAdrs, formatDate, type Adr } from '../../../lib/homelab';
+import { url } from '../../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const adrs = await getAdrs();
+  return adrs.map((adr, i) => ({
+    params: { slug: adr.id },
+    props: { adr, prev: adrs[i - 1], next: adrs[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  adr: Adr;
+  prev?: Adr;
+  next?: Adr;
+}
+const { adr, prev, next } = Astro.props;
+const { Content } = await render(adr);
+const link = (a?: Adr) =>
+  a && { href: url(`/homelab/adr/${a.id}/`), label: `${a.data.number} · ${a.data.title}` };
+---
+
+<HomelabDoc
+  eyebrow={`ADR ${adr.data.number}`}
+  title={adr.data.title}
+  description={`Architecture decision record ${adr.data.number} of my homelab: ${adr.data.title}.`}
+  meta={[
+    ['status', adr.data.status],
+    ['date', formatDate(adr.data.date)],
+  ]}
+  sourcePath={`docs/adr/${adr.id}.md`}
+  prev={link(prev)}
+  next={link(next)}
+>
+  <Content />
+</HomelabDoc>

@@ -16,3 +16,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .idea/
+
+# ADRs and post mortems pulled from Bemesko/homelab at build time (scripts/fetch-homelab-docs.mjs)
+src/content/homelab/
+src/data/homelab-source.json
