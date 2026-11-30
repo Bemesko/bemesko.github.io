@@ -32,6 +32,7 @@ if (pm.data.author) meta.push(['author', pm.data.author]);
   title={pm.data.title}
   description={`Post mortem of an incident in my homelab: ${pm.data.title}.`}
   meta={meta}
+  badge="human"
   sourcePath={`docs/post-mortem/${pm.id}.md`}
   prev={link(prev)}
   next={link(next)}

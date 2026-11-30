@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DepthZone from '../../components/DepthZone.astro';
+import DocBadge from '../../components/DocBadge.astro';
 import { getAdrs, getPostMortems, formatDate, statusKind, HOMELAB_URL } from '../../lib/homelab';
 import { url } from '../../lib/url';
 
@@ -15,48 +16,56 @@ const [adrs, postMortems] = await Promise.all([getAdrs(), getPostMortems()]);
     <p class="mono">Homelab docs</p>
     <h1>Decisions and incidents, in the open.</h1>
     <p class="lead">
-      Every non-obvious choice in my homelab gets an architecture decision record, and every
-      incident gets a post mortem. They live in the{' '}
+      Every incident in my homelab gets a post mortem, and every non-obvious choice gets an
+      architecture decision record. They live in the{' '}
       <a href={HOMELAB_URL} rel="noopener">
         homelab repository
       </a>{' '}
-      and are published here automatically, so each one has a stable link. For the overview, see the{' '}
+      and are published here automatically, so each one has a stable link. The post mortems are
+      written by me. The ADRs record decisions I made, but they are written by Claude, and marked as
+      such. For the overview, see the{' '}
       <a href={url('/projects/homelab-platform/')}>homelab case study</a>.
     </p>
     <p class="counts mono">
-      {adrs.length} ADRs · {postMortems.length} post mortems
+      {postMortems.length} post {postMortems.length === 1 ? 'mortem' : 'mortems'} · {adrs.length}{' '}
+      ADRs
     </p>
   </DepthZone>
 
-  <DepthZone id="adrs" depth={10} band={1} title="Architecture decisions" contours="shoal">
+  <DepthZone id="post-mortems" depth={10} band={1} title="Post mortems" contours="shoal">
     <ol class="docs">
-      {adrs.map((a) => (
+      {postMortems.map((p) => (
         <li>
-          <a href={url(`/homelab/adr/${a.id}/`)}>
-            <span class="num mono">{a.data.number}</span>
-            <span class="name">{a.data.title}</span>
-            <span class={`status mono ${statusKind(a.data.status)}`}>
-              {statusKind(a.data.status)}
+          <a href={url(`/homelab/post-mortem/${p.id}/`)}>
+            <span class="num mono">PM</span>
+            <span class="name">
+              {p.data.title}
+              <DocBadge kind="human" compact />
             </span>
-            <time class="date mono" datetime={formatDate(a.data.date)}>
-              {formatDate(a.data.date)}
+            <span class="status mono">{p.data.status}</span>
+            <time class="date mono" datetime={formatDate(p.data.date)}>
+              {formatDate(p.data.date)}
             </time>
           </a>
         </li>
       ))}
     </ol>
   </DepthZone>
-
-  <DepthZone id="post-mortems" depth={20} band={2} title="Post mortems" contours="slope">
+  <DepthZone id="adrs" depth={20} band={2} title="Architecture decisions" contours="slope">
     <ol class="docs">
-      {postMortems.map((p) => (
+      {adrs.map((a) => (
         <li>
-          <a href={url(`/homelab/post-mortem/${p.id}/`)}>
-            <span class="num mono">PM</span>
-            <span class="name">{p.data.title}</span>
-            <span class="status mono">{p.data.status}</span>
-            <time class="date mono" datetime={formatDate(p.data.date)}>
-              {formatDate(p.data.date)}
+          <a href={url(`/homelab/adr/${a.id}/`)}>
+            <span class="num mono">{a.data.number}</span>
+            <span class="name">
+              {a.data.title}
+              <DocBadge kind="ai" compact />
+            </span>
+            <span class={`status mono ${statusKind(a.data.status)}`}>
+              {statusKind(a.data.status)}
+            </span>
+            <time class="date mono" datetime={formatDate(a.data.date)}>
+              {formatDate(a.data.date)}
             </time>
           </a>
         </li>
