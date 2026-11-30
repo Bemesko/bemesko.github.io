@@ -1,0 +1,90 @@
+---
+// Says who wrote a homelab document, with a short explanation on hover/focus.
+interface Props {
+  kind: 'ai' | 'human';
+  /** smaller, for lists. Lists sit inside a link, so there it is hover-only and not focusable */
+  compact?: boolean;
+}
+const { kind, compact = false } = Astro.props;
+
+const BADGES = {
+  ai: {
+    label: 'AI generated',
+    tip: 'The decisions in this ADR are mine, made with AI as a sparring partner. The document itself was written by an AI (Claude), not by me.',
+  },
+  human: {
+    label: 'Human written',
+    tip: 'I write post mortems myself to deepen my understanding of how the homelab is put together, and to get the reflection that is the whole point of a post mortem in the first place.',
+  },
+} as const;
+const { label, tip } = BADGES[kind];
+const id = `badge-tip-${kind}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span
+  class:list={['badge', 'mono', kind, { compact }]}
+  tabindex={compact ? undefined : 0}
+  aria-describedby={compact ? undefined : id}
+>
+  {label}
+  <span class="tip" role="tooltip" id={id}>
+    {tip}
+  </span>
+</span>
+
+<style>
+  .badge {
+    position: relative;
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    color: var(--accent-ink);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: help;
+  }
+  .badge.human {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .compact {
+    margin-left: 10px;
+    font-size: 0.62rem;
+  }
+  .tip {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: 10;
+    width: max-content;
+    max-width: min(300px, 80vw);
+    padding: 10px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px;
+    font-family: var(--font-body, inherit);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s;
+    pointer-events: none;
+  }
+  .badge:hover .tip,
+  .badge:focus .tip {
+    opacity: 1;
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tip {
+      transition: none;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DepthZone from './DepthZone.astro';
+import DocBadge from './DocBadge.astro';
 import { sourceUrl, HOMELAB_REPO } from '../lib/homelab';
 import { url } from '../lib/url';
 
@@ -17,10 +18,12 @@ interface Props {
   meta: [string, string][];
   /** path of the markdown file inside the homelab repo */
   sourcePath: string;
+  /** who wrote it, shown as a badge */
+  badge?: 'ai' | 'human';
   prev?: Link;
   next?: Link;
 }
-const { title, eyebrow, description, meta, sourcePath, prev, next } = Astro.props;
+const { title, eyebrow, description, meta, sourcePath, badge, prev, next } = Astro.props;
 ---
 
 <BaseLayout title={`${eyebrow} · ${title}`} description={description}>
@@ -28,7 +31,10 @@ const { title, eyebrow, description, meta, sourcePath, prev, next } = Astro.prop
     <a class="back mono" href={url('/homelab/')}>
       ← homelab docs
     </a>
-    <p class="mono eyebrow">{eyebrow}</p>
+    <p class="mono eyebrow">
+      {eyebrow}
+      {badge && <DocBadge kind={badge} />}
+    </p>
     <h1>{title}</h1>
     <dl class="meta mono">
       {meta.map(([k, v]) => (
@@ -106,6 +112,13 @@ const { title, eyebrow, description, meta, sourcePath, prev, next } = Astro.prop
   }
   dd {
     color: var(--ink);
+  }
+  .doc {
+    --measure: 80ch;
+  }
+  .doc > :global(table),
+  .doc > :global(pre) {
+    max-width: 100%;
   }
   .doc :global(h2:first-child) {
     margin-top: 0;
