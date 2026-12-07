@@ -5,8 +5,8 @@ Needs grotesk500.ttf / grotesk400.ttf (Space Grotesk, converted from the
 @fontsource woff2 files) in <font-work-dir>; JetBrains Mono is read from the
 system. Writes docs/brand/linkedin/banner.png.
 
-Safe zone: the profile photo covers the bottom-left (~x<420, y>200), so the
-text starts at x=440 and only the logo sits on the left, above the photo.
+Safe zone: the profile photo covers the bottom-left (~x<510, y>180), so the
+text starts at x=540 and only the logo sits on the left, above the photo.
 """
 import math
 import sys
@@ -42,20 +42,20 @@ for i, y in enumerate(range(24, H - 10, 16)):
     d.line([((W - 40) * k, y * k), ((W - 40 + (18 if i % 5 == 0 else 8)) * k, y * k)], fill=(198, 207, 220), width=k)
 
 # logo tile with the three waves
-x0, y0, s = 150, 56, 112
-d.rounded_rectangle([x0 * k, y0 * k, (x0 + s) * k, (y0 + s) * k], radius=22 * k, fill=INK)
+x0, y0, s = 170, 34, 104
+d.rounded_rectangle([x0 * k, y0 * k, (x0 + s) * k, (y0 + s) * k], radius=20 * k, fill=INK)
 r = 4.5 * k
 for i, col in enumerate([PAPER, SKY, ACCENT]):
     for t in range(401):
         u = t / 400
-        x = (x0 + 20 + u * 72) * k
-        y = (y0 + 34 + i * 20 - 0.55 * 0.18 * 72 * math.sin(u * 2 * math.pi * 0.8)) * k
+        x = (x0 + 18 + u * 68) * k
+        y = (y0 + 32 + i * 19 - 0.55 * 0.18 * 72 * math.sin(u * 2 * math.pi * 0.8)) * k
         d.ellipse([x - r, y - r, x + r, y + r], fill=col)
 
-X = 440
+X = 540
 d.text((X * k, 52 * k), 'BEMESKO · DEVOPS & PLATFORM ENGINEER', font=F(mono, 17), fill=MUTED)
-d.text((X * k, 92 * k), 'I build the boring parts of shipping software,', font=F(g500, 44), fill=INK)
-d.text((X * k, 148 * k), 'so teams can spend their time on the fun ones.', font=F(g500, 44), fill=ACCENT)
+d.text((X * k, 96 * k), 'I build the boring parts of shipping software,', font=F(g500, 40), fill=INK)
+d.text((X * k, 148 * k), 'so teams can spend their time on the fun ones.', font=F(g500, 40), fill=ACCENT)
 d.text((X * k, 236 * k), 'Kubernetes · GitOps · Terraform · Azure · Observability', font=F(mono, 19), fill=INK)
 d.text((X * k, 270 * k), 'bemesko.github.io', font=F(mono, 19), fill=ACCENT)
 
